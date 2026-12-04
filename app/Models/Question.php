@@ -13,13 +13,13 @@ class Question extends Model
     /** @use HasFactory<QuestionFactory> */
     use HasFactory;
 
-    protected $fillable = ['simulation_id', 'bank_question_id', 'category', 'prompt', 'choices', 'correct_answer', 'explanation', 'points', 'position', 'attachment_path', 'attachment_name', 'attachment_mime'];
+    protected $fillable = ['simulation_id', 'bank_question_id', 'category', 'type', 'prompt', 'choices', 'correct_answer', 'answer_key', 'explanation', 'points', 'position', 'attachment_path', 'attachment_name', 'attachment_mime'];
 
-    protected $hidden = ['correct_answer'];
+    protected $hidden = ['correct_answer', 'answer_key'];
 
     protected function casts(): array
     {
-        return ['choices' => 'array'];
+        return ['choices' => 'array', 'answer_key' => 'array'];
     }
 
     public function simulation(): BelongsTo

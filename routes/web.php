@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AttendanceManagementController;
 use App\Http\Controllers\Admin\ClassManagementController;
 use App\Http\Controllers\Admin\ContentManagementController;
 use App\Http\Controllers\Admin\LearningResultsController;
+use App\Http\Controllers\Admin\QuestionDraftController;
 use App\Http\Controllers\Admin\QuizManagementController;
 use App\Http\Controllers\Admin\StudentManagementController;
 use App\Http\Controllers\Admin\SystemSettingsController;
@@ -88,11 +89,23 @@ Route::middleware('auth')->group(function (): void {
         // 6. Kelola Soal & Kuis
         Route::get('/quizzes', [QuizManagementController::class, 'index'])->name('quizzes.index');
         Route::post('/question-bank', [QuizManagementController::class, 'storeQuestion'])->name('question-bank.store');
+        Route::get('/question-bank/{bankQuestion}', [QuizManagementController::class, 'showQuestion'])->name('question-bank.show');
         Route::get('/question-bank/{bankQuestion}/edit', [QuizManagementController::class, 'editQuestion'])->name('question-bank.edit');
         Route::put('/question-bank/{bankQuestion}', [QuizManagementController::class, 'updateQuestion'])->name('question-bank.update');
+        Route::post('/question-bank/{bankQuestion}/duplicate', [QuizManagementController::class, 'duplicateQuestion'])->name('question-bank.duplicate');
         Route::delete('/question-bank/{bankQuestion}', [QuizManagementController::class, 'destroyQuestion'])->name('question-bank.destroy');
         Route::get('/question-bank/{bankQuestion}/attachment', [QuizManagementController::class, 'questionAttachment'])->name('question-bank.attachment');
+        Route::post('/question-import', [QuestionDraftController::class, 'import'])->middleware('throttle:10,1')->name('question-import.store');
+        Route::post('/question-ai', [QuestionDraftController::class, 'generate'])->middleware('throttle:6,1')->name('question-ai.store');
+        Route::get('/question-drafts/{batch}', [QuestionDraftController::class, 'show'])->whereUuid('batch')->name('question-drafts.show');
+        Route::post('/question-drafts/{batch}/approve', [QuestionDraftController::class, 'approve'])->whereUuid('batch')->name('question-drafts.approve');
+        Route::post('/question-drafts/{batch}/reject', [QuestionDraftController::class, 'reject'])->whereUuid('batch')->name('question-drafts.reject');
+        Route::get('/question-drafts/item/{questionDraft}/edit', [QuestionDraftController::class, 'edit'])->name('question-drafts.edit');
+        Route::put('/question-drafts/item/{questionDraft}', [QuestionDraftController::class, 'update'])->name('question-drafts.update');
+        Route::post('/question-drafts/item/{questionDraft}/regenerate', [QuestionDraftController::class, 'regenerate'])->middleware('throttle:6,1')->name('question-drafts.regenerate');
+        Route::get('/quizzes/create', [QuizManagementController::class, 'createQuiz'])->name('quizzes.create');
         Route::post('/quizzes', [QuizManagementController::class, 'storeQuiz'])->name('quizzes.store');
+        Route::get('/quizzes/{simulation}/preview', [QuizManagementController::class, 'previewQuiz'])->name('quizzes.preview');
         Route::put('/quizzes/{simulation}', [QuizManagementController::class, 'updateQuiz'])->name('quizzes.update');
 
         // 7. Hasil & Analisis Belajar

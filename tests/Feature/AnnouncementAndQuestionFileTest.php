@@ -145,8 +145,9 @@ class AnnouncementAndQuestionFileTest extends TestCase
         $this->get(route('questions.attachment', $question))->assertOk();
         $this->get(route('admin.question-bank.attachment', $image))->assertForbidden();
 
-        // Menghapus soal dari bank tidak menghapus file yang masih dipakai kuis.
-        $this->actingAs($this->admin())->delete(route('admin.question-bank.destroy', $image))->assertRedirect();
+        // Soal yang dipakai kuis tidak dapat dihapus, sehingga file tetap aman.
+        $this->actingAs($this->admin())->delete(route('admin.question-bank.destroy', $image))->assertSessionHasErrors('question');
+        $this->assertModelExists($image);
         Storage::disk('local')->assertExists($question->attachment_path);
 
         // Mengganti file soal yang belum dipakai kuis menghapus file lama.

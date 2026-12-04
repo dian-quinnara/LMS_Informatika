@@ -174,6 +174,18 @@ class SimpleXlsx
     }
 
     /**
+     * Isi XML dari arsip Office Open XML (juga dipakai pembaca .docx).
+     *
+     * @return array<string, string>
+     *
+     * @throws RuntimeException
+     */
+    public static function xmlEntries(string $bytes): array
+    {
+        return self::readZipEntries($bytes);
+    }
+
+    /**
      * @return array<string, string>
      */
     private static function readZipEntries(string $bytes): array

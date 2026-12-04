@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Attempt;
 use App\Models\Question;
 use App\Models\Simulation;
+use App\Support\QuestionKey;
 use App\Support\StoredAttachment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -74,7 +74,7 @@ class SimulationAttemptController extends Controller
         $rules = ['answers' => ['nullable', 'array']];
 
         foreach ($questions as $question) {
-            $rules['answers.'.$question->id] = ['nullable', 'string', Rule::in(array_keys($question->choices))];
+            $rules += QuestionKey::answerRules('answers.'.$question->id, $question->type, $question->choices);
         }
 
         $validated = $request->validate($rules);
@@ -84,8 +84,9 @@ class SimulationAttemptController extends Controller
 
         DB::transaction(function () use ($attempt, $questions, $submittedAnswers, $totalPoints, &$earnedPoints): void {
             foreach ($questions as $question) {
-                $answer = $submittedAnswers[$question->id] ?? null;
-                $isCorrect = $answer === $question->correct_answer;
+                // Pilihan ganda & benar/salah: huruf kunci; menjodohkan: semua pasangan harus tepat.
+                $answer = QuestionKey::encodeAnswer($question->type, $submittedAnswers[$question->id] ?? null);
+                $isCorrect = QuestionKey::isCorrect($question->type, $question->correct_answer, $question->answer_key, $answer);
                 $pointsEarned = $isCorrect ? $question->points : 0;
                 $earnedPoints += $pointsEarned;
 

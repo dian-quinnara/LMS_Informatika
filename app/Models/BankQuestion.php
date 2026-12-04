@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\LearningCatalog;
+use App\Support\QuestionKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,11 +27,46 @@ class BankQuestion extends Model
 
     public const ATTACHMENT_MAX_KB = 10240;
 
-    protected $fillable = ['material_id', 'topic', 'category', 'prompt', 'choices', 'correct_answer', 'explanation', 'points', 'attachment_path', 'attachment_name', 'attachment_mime', 'created_by'];
+    public const STATUSES = ['draft' => 'Draf', 'available' => 'Tersedia'];
+
+    protected $fillable = ['material_id', 'topic', 'category', 'type', 'prompt', 'choices', 'correct_answer', 'answer_key', 'explanation', 'points', 'status', 'source', 'attachment_path', 'attachment_name', 'attachment_mime', 'created_by'];
 
     protected function casts(): array
     {
-        return ['choices' => 'array'];
+        return ['choices' => 'array', 'answer_key' => 'array'];
+    }
+
+    /**
+     * Masalah kunci jawaban; soal hanya bisa masuk kuis bila kosong dan berstatus tersedia.
+     *
+     * @return list<string>
+     */
+    public function keyIssues(): array
+    {
+        return QuestionKey::issues($this->type, $this->choices, $this->correct_answer, $this->answer_key);
+    }
+
+    public function isUsable(): bool
+    {
+        return $this->status === 'available' && $this->keyIssues() === [];
+    }
+
+    /**
+     * Isian formulir editor untuk soal ini (edit/duplikat).
+     *
+     * @return array<string, mixed>
+     */
+    public function formInput(): array
+    {
+        return [
+            'material' => $this->materialKey(),
+            'category' => $this->category,
+            'points' => $this->points,
+            'prompt' => $this->prompt,
+            'explanation' => $this->explanation,
+            'status' => $this->status,
+            ...QuestionKey::toInput($this->type, $this->choices, $this->correct_answer, $this->answer_key),
+        ];
     }
 
     public function material(): BelongsTo
